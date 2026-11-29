@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPlant - Plantesøgning</title>
+</head>
+
+<body>
+    <h1>SmartPlant 🌱</h1>
+    <h2>Søg efter en plante</h2>
+
+    <!-- Her kan brugeren skrive plantens navn -->
+    <input type="text" id="plantName"
+           placeholder="Skriv et plantenavn">
+
+    <!-- Knap til at starte søgningen -->
+    <button id="searchButton">Søg</button>
+
+    <!-- Her skal søgeresultaterne vises -->
+    <div id="results"></div>
+
+    <script>
+        const searchButton = document.getElementById("searchButton");
+        const results = document.getElementById("results");
+
+        searchButton.addEventListener("click", async function () {
+            const name = document.getElementById("plantName").value.trim();
+
+            if (name === "") {
+                results.textContent = "Du skal skrive et plantenavn.";
+                return;
+            }
+
+            results.textContent = "Søger efter planter...";
+
+            try {
+                const response = await fetch(
+                    "/api/plants/search?name=" + encodeURIComponent(name)
+                );
+
+                if (!response.ok) {
+                    throw new Error("Kunne ikke hente planter");
+                }
+
+                const plants = await response.json();
+
+                if (plants.length === 0) {
+                    results.textContent = "Ingen planter fundet.";
+                    return;
+                }
+
+                results.replaceChildren();
+
+                plants.forEach(function (plant) {
+                    const div = document.createElement("div");
+                    const title = document.createElement("h3");
+
+                    title.textContent = plant.commonName || plant.scientificName;
+                    div.appendChild(title);
+
+                    if (plant.imageUrl) {
+                        const img = document.createElement("img");
+                        img.src = plant.imageUrl;
+                        img.alt = title.textContent;
+                        img.width = 150;
+                        div.appendChild(img);
+                    }
+
+                    results.appendChild(div);
+                });
+
+            } catch (error) {
+                results.textContent = "Kunne ikke hente planter. Prøv igen.";
+            }
+        });
+    </script>
+
+
+</body>
+</html>
+

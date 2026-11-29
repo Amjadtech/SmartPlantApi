@@ -30,6 +30,10 @@ namespace SmartPlantApi
 
             app.UseHttpsRedirection();
 
+            // Gør det muligt at åbne index.html som hjemmesidens forside
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
+
             app.UseAuthorization();
 
 
