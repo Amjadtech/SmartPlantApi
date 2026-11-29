@@ -64,6 +64,43 @@ namespace SmartPlant.UnitTests
                 return Task.FromResult(response);
             }
         }
+
+
+        // Test 2: Tester, at API-fejl håndteres korrekt
+        [Fact]
+        public async Task Search_ApiUnavailable_Returns502()
+        {
+            // Arrange: Simulerer et eksternt API, der er nede
+            var handler = new UnavailableHttpHandler();
+            using var client = new HttpClient(handler);
+
+            var service = new PlantSearchService(client);
+            var controller =
+                new SmartPlantApi.Controllers.PlantsController(service);
+
+            // Act: Forsøger at søge efter Monstera
+            var result = await controller.Search("Monstera");
+
+            // Assert: Forventer HTTP 502
+            var response =
+                Assert.IsType<Microsoft.AspNetCore.Mvc.ObjectResult>(result);
+
+            Assert.Equal(502, response.StatusCode);
+        }
+
+        // Simulerer et eksternt API, der ikke virker
+        private class UnavailableHttpHandler : HttpMessageHandler
+        {
+            protected override Task<HttpResponseMessage> SendAsync(
+                HttpRequestMessage request,
+                CancellationToken cancellationToken)
+            {
+                return Task.FromResult(
+                    new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            }
+        }
+
+
     }
 }
 
