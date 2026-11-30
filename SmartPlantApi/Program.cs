@@ -17,6 +17,10 @@ namespace SmartPlantApi
 
             // Registrerer vores plantesøgningsservice
             builder.Services.AddHttpClient<PlantSearchService>();
+
+            // Registrerer vores service til plantens plejebehov
+            builder.Services.AddHttpClient<OpenPlantbookService>();
+
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
