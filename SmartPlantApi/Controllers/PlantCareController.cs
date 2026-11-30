@@ -35,8 +35,16 @@ namespace SmartPlantApi.Controllers
 
                 return Ok(plant);
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
+                // Planten blev ikke fundet i API'et
+                if (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    return NotFound(
+                        "Der findes ikke tilgængelige plejebehov for denne plante.");
+                }
+
+                // Andre fejl fra Open Plantbook
                 return StatusCode(502,
                     "Kunne ikke hente plejebehov fra Open Plantbook.");
             }

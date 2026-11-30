@@ -86,8 +86,14 @@
                                 encodeURIComponent(plant.scientificName)
                             );
 
+                            if (response.status === 404) {
+                                careInfo.textContent =
+                                    "Der findes ikke tilgængelige plejebehov for denne plante.";
+                                return;
+                            }
+
                             if (!response.ok) {
-                                throw new Error("Ingen plejebehov fundet");
+                                throw new Error("Kunne ikke hente plejebehov");
                             }
 
                             const care = await response.json();
@@ -118,7 +124,7 @@
 
                         } catch (error) {
                             careInfo.textContent =
-                                "Ingen plejebehov tilgængelige for denne plante.";
+                                "Kunne ikke hente plejebehov. Prøv igen senere.";
                         }
                     });
 
