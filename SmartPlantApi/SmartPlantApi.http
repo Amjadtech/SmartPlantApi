@@ -1,0 +1,15 @@
+@SmartPlantApi_HostAddress = http://localhost:5252
+
+GET {{SmartPlantApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST {{SmartPlantApi_HostAddress}}/api/SensorMeasurements
+Content-Type: application/json
+
+{
+  "soilMoisturePercent": 65.5,
+  "lightLevelLux": 450,
+  "recordedAt": "2026-11-30T16:10:00"
+}
