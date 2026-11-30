@@ -8,6 +8,10 @@
 
 <body>
 <h1>SmartPlant 🌱</h1>
+
+<!-- Fejlbesked ved manglende sensorforbindelse -->
+<div id="sensorError" style="color: red;"></div>
+
 <h2>Søg efter en plante</h2>
 
 <!-- Her kan brugeren skrive plantens navn -->
@@ -27,6 +31,38 @@
     const searchButton = document.getElementById("searchButton");
     const results = document.getElementById("results");
     const apiError = document.getElementById("apiError");
+    const sensorError = document.getElementById("sensorError");
+
+    // Kontrollerer forbindelsen til Raspberry Pi
+    async function checkSensorConnection() {
+        try {
+            const response = await fetch(
+                "/api/SensorData/status",
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Kunne ikke hente sensorstatus");
+            }
+
+            const status = await response.json();
+
+            if (status.isConnected) {
+                sensorError.textContent = "";
+            } else {
+                sensorError.textContent =
+                    "Ingen forbindelse til Raspberry Pi. Sensordata er muligvis ikke opdaterede.";
+            }
+
+        } catch (error) {
+            sensorError.textContent =
+                "Kunne ikke kontrollere sensorforbindelsen.";
+        }
+    }
+
+    // Kontrollerer sensorforbindelsen hvert 5. sekund
+    checkSensorConnection();
+    setInterval(checkSensorConnection, 5000);
 
     // Kontrollerer forbindelsen til plante-API'et
     async function checkApiConnection() {
