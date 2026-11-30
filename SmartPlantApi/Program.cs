@@ -1,5 +1,6 @@
 
 using SmartPlantApi.Models;
+using SmartPlantApi.Services;
 
 namespace SmartPlantApi
 {
@@ -11,6 +12,10 @@ namespace SmartPlantApi
 
             // Add services to the container.
             builder.Services.AddControllers();
+
+            // Registrerer vores plantesøgningsservice
+            builder.Services.AddHttpClient<PlantSearchService>();
+
             builder.Services.AddOpenApi();
 
             builder.Services.AddSingleton<SensorConnection>();
@@ -24,6 +29,10 @@ namespace SmartPlantApi
             }
 
             app.UseHttpsRedirection();
+
+            // Gør det muligt at åbne index.html som hjemmesidens forside
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
 
             app.UseAuthorization();
 
