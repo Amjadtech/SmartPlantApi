@@ -1,5 +1,7 @@
-
+using Microsoft.EntityFrameworkCore;
 using SmartPlantApi.Services;
+using SmartPlantApi.Data;
+using SmartPlantApi.Repositories;
 
 
 namespace SmartPlantApi
@@ -13,6 +15,21 @@ namespace SmartPlantApi
             // Add services to the container.
 
             builder.Services.AddControllers();
+
+
+
+            // Registrerer databasen til US10 med Entity Framework.
+            builder.Services.AddDbContext<SmartPlantDbContext>(options =>
+                options.UseMySQL(
+                    builder.Configuration.GetConnectionString("SmartPlantDatabase")
+                    ?? throw new InvalidOperationException(
+                        "Databaseforbindelsen mangler.")));
+
+
+            // Registrerer repository til US10.
+            // Scoped betyder, at der oprettes en instans pr. HTTP-request.
+            builder.Services.AddScoped<IPlantRepository, PlantRepository>();
+
 
 
             // Registrerer vores plantesøgningsservice

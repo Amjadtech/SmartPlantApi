@@ -12,17 +12,74 @@
     <h2>Søg efter en plante</h2>
 
     <!-- Her kan brugeren skrive plantens navn -->
+    <label for="plantName">Plantenavn *</label>
     <input type="text" id="plantName"
-           placeholder="Skriv et plantenavn">
+           placeholder="Skriv et plantenavn"
+           required>
 
     <button id="searchButton">Søg</button>
 
     <!-- Her vises søgeresultaterne -->
     <div id="results"></div>
 
+    <!-- US10: Her vises de planter, brugeren har gemt -->
+    <h2>Mine planter</h2>
+    <div id="savedPlants"></div>
+
+
     <script>
         const searchButton = document.getElementById("searchButton");
         const results = document.getElementById("results");
+
+
+        const savedPlants = document.getElementById("savedPlants");
+
+        // US10: Henter og viser de gemte planter fra databasen.
+        async function loadSavedPlants() {
+            try {
+                const response = await fetch("/api/savedplants");
+
+                if (!response.ok) {
+                    throw new Error("Kunne ikke hente planter");
+                }
+
+                const plants = await response.json();
+
+                // Rydder den gamle liste.
+                savedPlants.replaceChildren();
+
+                if (plants.length === 0) {
+                    savedPlants.textContent = "Du har ikke tilføjet nogen planter endnu.";
+                    return;
+                }
+
+                // Viser hver gemt plante.
+                plants.forEach(function (plant) {
+                    const div = document.createElement("div");
+
+                    const name = document.createElement("h3");
+                    name.textContent = plant.name;
+
+                    const needs = document.createElement("p");
+                    needs.textContent =
+                        "Jordfugtighed: " + plant.minSoilMoisture +
+                        "–" + plant.maxSoilMoisture + " %" +
+                        " | Lys: " + plant.minLightLux +
+                        "–" + plant.maxLightLux + " lux";
+
+                    div.appendChild(name);
+                    div.appendChild(needs);
+                    savedPlants.appendChild(div);
+                });
+
+            } catch (error) {
+                savedPlants.textContent = "Kunne ikke hente dine gemte planter.";
+            }
+        }
+
+        // Viser plantelisten, når hjemmesiden åbnes.
+        loadSavedPlants();
+
 
         searchButton.addEventListener("click", async function () {
             const name = document.getElementById("plantName").value.trim();
@@ -73,6 +130,11 @@
                     // Opretter knappen til plejebehov
                     const careButton = document.createElement("button");
                     careButton.textContent = "Vis plejebehov";
+
+                    const addButton = document.createElement("button");
+                    addButton.textContent = "Tilføj plante";
+                    addButton.type = "button";
+
 
                     const careInfo = document.createElement("p");
 
@@ -128,11 +190,82 @@
                         }
                     });
 
+
+                    // US10: Gemmer den valgte plante i databasen.
+                    addButton.addEventListener("click", async function () {
+                        addButton.disabled = true;
+                        addButton.textContent = "Gemmer plante...";
+
+                        try {
+                            // Henter plantens plejebehov fra US09.
+                            const response = await fetch(
+                                "/api/plantcare?name=" +
+                                encodeURIComponent(plant.scientificName)
+                            );
+
+                            if (!response.ok) {
+                                throw new Error("Plejebehov kunne ikke hentes.");
+                            }
+
+                            const care = await response.json();
+
+                            // Kontrollerer, at de nødvendige oplysninger findes.
+                            if (care.min_soil_moist == null ||
+                                care.max_soil_moist == null ||
+                                care.min_light_lux == null ||
+                                care.max_light_lux == null) {
+                                alert("Planten mangler vandings- eller lysbehov.");
+                                return;
+                            }
+
+                            // Opretter planten med data fra API'et.
+                            const newPlant = {
+                                name: plant.scientificName,
+                                minSoilMoisture: care.min_soil_moist,
+                                maxSoilMoisture: care.max_soil_moist,
+                                minLightLux: care.min_light_lux,
+                                maxLightLux: care.max_light_lux
+                            };
+
+                            // Sender planten til vores US10-backend.
+                            const saveResponse = await fetch("/api/savedplants", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+                                body: JSON.stringify(newPlant)
+                            });
+
+
+                            if (!saveResponse.ok) {
+                                throw new Error("Planten kunne ikke gemmes.");
+                            }
+
+                            // Opdaterer plantelisten efter planten er gemt.
+                            await loadSavedPlants();
+
+                            alert("Planten er gemt!");
+
+
+                            alert("Planten er gemt!");
+
+                        } catch (error) {
+                            alert("Kunne ikke gemme planten. Prøv igen.");
+                        } finally {
+                            // Gør knappen aktiv igen.
+                            addButton.disabled = false;
+                            addButton.textContent = "Tilføj plante";
+                        }
+                    });
+
+
                     // Sørger for, at knappen vises under billedet
                     careButton.style.display = "block";
                     careButton.style.marginTop = "10px";
 
+
                     div.appendChild(careButton);
+                    div.appendChild(addButton);
                     div.appendChild(careInfo);
 
                     results.appendChild(div);
