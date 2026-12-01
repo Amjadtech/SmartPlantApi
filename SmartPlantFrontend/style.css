@@ -1,0 +1,61 @@
+body {
+    background-color: #f0f7f2;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+header h1 {
+    font-size: 2.8rem;
+    font-weight: bold;
+    color: #198754;
+}
+
+.card {
+    border: none;
+    border-radius: 20px;
+    background-color: white;
+    padding: 30px;
+}
+
+.card h2 {
+    color: #2d4739;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+.moisture-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 180px;
+    height: 180px;
+    margin: 20px auto;
+    border: 12px solid #198754;
+    border-radius: 50%;
+    background-color: #e8f5e9;
+    color: #198754;
+    font-size: 2.8rem;
+    font-weight: bold;
+}
+
+#latest-measurement {
+    font-weight: 600;
+    color: #495057;
+}
+
+.alert {
+    border-radius: 12px;
+}
+
+@media (max-width: 576px) {
+    header h1 {
+        font-size: 2rem;
+    }
+
+    .moisture-value {
+        width: 140px;
+        height: 140px;
+        font-size: 2rem;
+        border-width: 10px;
+    }
+}

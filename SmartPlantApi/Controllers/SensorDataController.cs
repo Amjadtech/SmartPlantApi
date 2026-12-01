@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SmartPlantApi.Dtos;
+using SmartPlantApi.Repositories;
 
 namespace SmartPlantApi.Controllers
 {
@@ -8,6 +9,13 @@ namespace SmartPlantApi.Controllers
     [ApiController]
     public class SensorDataController : ControllerBase
     {
+        private readonly ISensorReadingRepository? _repository;
+
+        public SensorDataController(
+            ISensorReadingRepository? repository = null)
+        {
+            _repository = repository;
+        }
 
         [HttpPost]
         public IActionResult Post([FromBody] SensorDataRequest request)
@@ -31,6 +39,19 @@ namespace SmartPlantApi.Controllers
             }
 
             return Ok(request);
+        }
+
+        [HttpGet("latest")]
+        public IActionResult GetLatest()
+        {
+            var reading = _repository?.GetLatest();
+
+            if (reading == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(reading);
         }
 
     }

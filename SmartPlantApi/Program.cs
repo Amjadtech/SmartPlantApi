@@ -1,4 +1,3 @@
-
 namespace SmartPlantApi
 {
     public class Program
@@ -7,24 +6,37 @@ namespace SmartPlantApi
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
+            // Register services
             builder.Services.AddControllers();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+
+            // Configure CORS
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("SmartPlantFrontend", policy =>
+                {
+                    policy.WithOrigins(
+                            "http://127.0.0.1:5500",
+                            "http://localhost:5500")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Configure development environment
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
             }
 
+            // Configure HTTP request pipeline
             app.UseHttpsRedirection();
 
-            app.UseAuthorization();
+            app.UseCors("SmartPlantFrontend");
 
+            app.UseAuthorization();
 
             app.MapControllers();
 
