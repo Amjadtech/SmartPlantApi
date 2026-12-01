@@ -1,0 +1,149 @@
+﻿
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPlant - Plantesøgning</title>
+</head>
+
+<body>
+    <h1>SmartPlant 🌱</h1>
+    <h2>Søg efter en plante</h2>
+
+    <!-- Her kan brugeren skrive plantens navn -->
+    <input type="text" id="plantName"
+           placeholder="Skriv et plantenavn">
+
+    <button id="searchButton">Søg</button>
+
+    <!-- Her vises søgeresultaterne -->
+    <div id="results"></div>
+
+    <script>
+        const searchButton = document.getElementById("searchButton");
+        const results = document.getElementById("results");
+
+        searchButton.addEventListener("click", async function () {
+            const name = document.getElementById("plantName").value.trim();
+
+            if (name === "") {
+                results.textContent = "Du skal skrive et plantenavn.";
+                return;
+            }
+
+            results.textContent = "Søger efter planter...";
+
+            try {
+                // Henter planter fra iNaturalist gennem vores backend
+                const response = await fetch(
+                    "/api/plants/search?name=" + encodeURIComponent(name)
+                );
+
+                if (!response.ok) {
+                    throw new Error("Kunne ikke hente planter");
+                }
+
+                const plants = await response.json();
+
+                if (plants.length === 0) {
+                    results.textContent = "Ingen planter fundet.";
+                    return;
+                }
+
+                results.replaceChildren();
+
+                // Viser hver plante
+                plants.forEach(function (plant) {
+                    const div = document.createElement("div");
+                    const title = document.createElement("h3");
+
+                    title.textContent = plant.commonName || plant.scientificName;
+                    div.appendChild(title);
+
+                    // Viser et billede, hvis planten har et
+                    if (plant.imageUrl) {
+                        const img = document.createElement("img");
+                        img.src = plant.imageUrl;
+                        img.alt = title.textContent;
+                        img.width = 150;
+                        div.appendChild(img);
+                    }
+
+                    // Opretter knappen til plejebehov
+                    const careButton = document.createElement("button");
+                    careButton.textContent = "Vis plejebehov";
+
+                    const careInfo = document.createElement("p");
+
+                    careButton.addEventListener("click", async function () {
+                        careInfo.textContent = "Henter plejebehov...";
+
+                        try {
+                            // Henter plejebehov fra Open Plantbook
+                            const response = await fetch(
+                                "/api/plantcare?name=" +
+                                encodeURIComponent(plant.scientificName)
+                            );
+
+                            if (response.status === 404) {
+                                careInfo.textContent =
+                                    "Der findes ikke tilgængelige plejebehov for denne plante.";
+                                return;
+                            }
+
+                            if (!response.ok) {
+                                throw new Error("Kunne ikke hente plejebehov");
+                            }
+
+                            const care = await response.json();
+
+                            // Viser plejebehovene, hvis data findes
+                            const soil = care.min_soil_moist != null &&
+                                care.max_soil_moist != null
+                                ? care.min_soil_moist + "–" +
+                                care.max_soil_moist + " %"
+                                : "Ikke oplyst";
+
+                            const light = care.min_light_lux != null &&
+                                care.max_light_lux != null
+                                ? care.min_light_lux + "–" +
+                                care.max_light_lux + " lux"
+                                : "Ikke oplyst";
+
+                            const temp = care.min_temp != null &&
+                                care.max_temp != null
+                                ? care.min_temp + "–" +
+                                care.max_temp + " °C"
+                                : "Ikke oplyst";
+
+                            careInfo.textContent =
+                                "Jordfugtighed: " + soil +
+                                " | Lys: " + light +
+                                " | Temperatur: " + temp;
+
+                        } catch (error) {
+                            careInfo.textContent =
+                                "Kunne ikke hente plejebehov. Prøv igen senere.";
+                        }
+                    });
+
+                    // Sørger for, at knappen vises under billedet
+                    careButton.style.display = "block";
+                    careButton.style.marginTop = "10px";
+
+                    div.appendChild(careButton);
+                    div.appendChild(careInfo);
+
+                    results.appendChild(div);
+                });
+
+            } catch (error) {
+                results.textContent = "Kunne ikke hente planter. Prøv igen.";
+            }
+        });
+    </script>
+</body>
+</html>
+
+
