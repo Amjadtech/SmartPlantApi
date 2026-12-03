@@ -4,8 +4,8 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using SmartPlantApi.Controllers;
 using SmartPlantApi.Dtos;
+using SmartPlantApi.Models;
 using Xunit;
-
 
 namespace SmartPlant.UnitTests
 {
@@ -15,7 +15,8 @@ namespace SmartPlant.UnitTests
         public void Post_ValidSensorData_ReturnsOk()
         {
             // Arrange
-            var controller = new SensorDataController();
+            var controller = new SensorDataController(new SensorConnection());
+
             var request = new SensorDataRequest
             {
                 SoilMoisturePercent = 45,
@@ -28,7 +29,6 @@ namespace SmartPlant.UnitTests
 
             // Assert
             Assert.IsType<OkObjectResult>(result);
-
         }
 
         // Test for ugyldig data, f.eks. jordfugtighed uden for 0-100 intervallet
@@ -38,7 +38,7 @@ namespace SmartPlant.UnitTests
         public void Post_InvalidMoisture_ReturnsBadRequest(double moisture)
         {
             // Arrange
-            var controller = new SensorDataController();
+            var controller = new SensorDataController(new SensorConnection());
 
             var request = new SensorDataRequest
             {
@@ -62,7 +62,7 @@ namespace SmartPlant.UnitTests
         public void Post_InvalidLightLevel_ReturnsBadRequest(double lightLevel)
         {
             // Arrange
-            var controller = new SensorDataController();
+            var controller = new SensorDataController(new SensorConnection());
 
             var request = new SensorDataRequest
             {
@@ -83,7 +83,7 @@ namespace SmartPlant.UnitTests
         public void Post_InvalidRecordedAt_ReturnsBadRequest()
         {
             // Arrange
-            var controller = new SensorDataController();
+            var controller = new SensorDataController(new SensorConnection());
 
             var request = new SensorDataRequest
             {
@@ -98,8 +98,5 @@ namespace SmartPlant.UnitTests
             // Assert
             Assert.IsType<BadRequestObjectResult>(result);
         }
-
-
-
     }
 }

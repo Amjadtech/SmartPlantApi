@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPlant - Plantesøgning</title>
+</head>
+
+<body>
+<h1>SmartPlant 🌱</h1>
+
+<!-- Fejlbesked ved manglende sensorforbindelse -->
+<div id="sensorError" style="color: red;"></div>
+
+<h2>Søg efter en plante</h2>
+
+<!-- Her kan brugeren skrive plantens navn -->
+<input type="text" id="plantName"
+       placeholder="Skriv et plantenavn">
+
+<!-- Knap til at starte søgningen -->
+<button id="searchButton">Søg</button>
+
+<!-- Fejlbesked ved manglende API-forbindelse -->
+<div id="apiError" style="color: red;"></div>
+
+<!-- Her skal søgeresultaterne vises -->
+<div id="results"></div>
+
+<script>
+    const searchButton = document.getElementById("searchButton");
+    const results = document.getElementById("results");
+    const apiError = document.getElementById("apiError");
+    const sensorError = document.getElementById("sensorError");
+
+    // Kontrollerer forbindelsen til Raspberry Pi
+    async function checkSensorConnection() {
+        try {
+            const response = await fetch(
+                "/api/SensorData/status",
+                { cache: "no-store" }
+            );
+
+            if (!response.ok) {
+                throw new Error("Kunne ikke hente sensorstatus");
+            }
+
+            const status = await response.json();
+
+            if (status.isConnected) {
+                sensorError.textContent = "";
+            } else {
+                sensorError.textContent =
+                    "Ingen forbindelse til Raspberry Pi. Sensordata er muligvis ikke opdaterede.";
+            }
+
+        } catch (error) {
+            sensorError.textContent =
+                "Kunne ikke kontrollere sensorforbindelsen.";
+        }
+    }
+
+    // Kontrollerer sensorforbindelsen hvert 5. sekund
+    checkSensorConnection();
+    setInterval(checkSensorConnection, 5000);
+
+    // Kontrollerer forbindelsen til plante-API'et
+    async function checkApiConnection() {
+        try {
+            const response = await fetch(
+                "/api/plants/search?name=Monstera"
+            );
+
+            if (!response.ok) {
+                throw new Error("API-fejl");
+            }
+
+            // Fjerner fejlbeskeden, når forbindelsen virker igen
+            apiError.textContent = "";
+
+        } catch (error) {
+            apiError.textContent =
+                "Ingen forbindelse til plante-API'et. Data er muligvis ikke opdaterede.";
+        }
+    }
+
+    // Kontrollerer forbindelsen hvert 10. sekund
+    checkApiConnection();
+    setInterval(checkApiConnection, 10000);
+
+    searchButton.addEventListener("click", async function () {
+        const name = document.getElementById("plantName").value.trim();
+
+        if (name === "") {
+            results.textContent = "Du skal skrive et plantenavn.";
+            return;
+        }
+
+        results.textContent = "Søger efter planter...";
+
+        try {
+            const response = await fetch(
+                "/api/plants/search?name=" + encodeURIComponent(name)
+            );
+
+            if (!response.ok) {
+                throw new Error("Kunne ikke hente planter");
+            }
+
+            const plants = await response.json();
+
+            apiError.textContent = "";
+
+            if (plants.length === 0) {
+                results.textContent = "Ingen planter fundet.";
+                return;
+            }
+
+            results.replaceChildren();
+
+            plants.forEach(function (plant) {
+                const div = document.createElement("div");
+                const title = document.createElement("h3");
+
+                title.textContent = plant.commonName || plant.scientificName;
+                div.appendChild(title);
+
+                if (plant.imageUrl) {
+                    const img = document.createElement("img");
+                    img.src = plant.imageUrl;
+                    img.alt = title.textContent;
+                    img.width = 150;
+                    div.appendChild(img);
+                }
+
+                results.appendChild(div);
+            });
+
+        } catch (error) {
+            apiError.textContent =
+                "Ingen forbindelse til plante-API'et. Data er muligvis ikke opdaterede.";
+
+            results.textContent = "Kunne ikke hente planter. Prøv igen.";
+        }
+    });
+</script>
+
+</body>
+</html>
