@@ -1,4 +1,7 @@
 
+using SmartPlantApi.Services;
+
+
 namespace SmartPlantApi
 {
     public class Program
@@ -10,6 +13,10 @@ namespace SmartPlantApi
             // Add services to the container.
 
             builder.Services.AddControllers();
+
+
+            // Registrerer vores plantesøgningsservice
+            builder.Services.AddHttpClient<PlantSearchService>();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
@@ -22,6 +29,10 @@ namespace SmartPlantApi
             }
 
             app.UseHttpsRedirection();
+
+            // Gør det muligt at åbne index.html som hjemmesidens forside
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
 
             app.UseAuthorization();
 
